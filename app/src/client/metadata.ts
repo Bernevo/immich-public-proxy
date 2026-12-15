@@ -8,6 +8,7 @@ never reach this module (no `metaBase`).
 */
 
 import { state } from './state.js'
+import { upgradeToSphere } from './sphere.js'
 import type { GalleryItem, AssetMetadata } from '../shared/types.js'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -38,6 +39,10 @@ function applyMeta (item: GalleryItem, meta: AssetMetadata): void {
   if (meta.exif) item.exif = meta.exif
   if (meta.description) item.description = meta.description
   if (meta.downloadFilename) item.downloadFilename = meta.downloadFilename
+  if (meta.sphere && !item.sphere) {
+    item.sphere = true
+    item.sphereUrl = item.fullUrl || item.previewUrl
+  }
   item.needsDetail = false
 }
 
@@ -68,6 +73,7 @@ function loadCurrent (pswp: PswpInstance): void {
   ensureDetail(state.items[index]).then(applied => {
     // Only refresh if the user is still on the slide we loaded for.
     if (applied && pswp.currIndex === index) {
+      upgradeToSphere(pswp, index)
       state.slideRefreshers.forEach(fn => fn())
     }
   })

@@ -28,6 +28,7 @@ export interface TimelineBucketAssets {
   // Motion photo (Live Photo) clip id; null for ordinary assets.
   livePhotoVideoId: (string | null)[];
   visibility: AssetVisibility[];
+  projectionType?: (string | null)[];
 }
 
 export enum ImageSize {

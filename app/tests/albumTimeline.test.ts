@@ -57,7 +57,8 @@ const bucketResponse = {
   fileCreatedAt: ['2026-06-03T00:00:00.000Z', '2026-06-02T00:00:00.000Z', '2026-06-01T00:00:00.000Z'],
   localOffsetHours: [5.5, -8, 0],
   // Index 0 is a motion photo; the others are ordinary assets.
-  livePhotoVideoId: [MOTION_CLIP_ID, null, null]
+  livePhotoVideoId: [MOTION_CLIP_ID, null, null],
+  projectionType: [null, null, 'EQUIRECTANGULAR']
 }
 
 function routeFetch (sharedLink: unknown) {
@@ -181,6 +182,14 @@ describe('album timeline enumeration (Immich 3.0)', () => {
     expect(assets[0].livePhotoVideoId).toBe(MOTION_CLIP_ID)
     // null in the columnar response becomes undefined, as with thumbhash
     expect(assets[1].livePhotoVideoId).toBeUndefined()
+  })
+
+  it('carries the projection type through from the bucket', async () => {
+    vi.stubGlobal('fetch', routeFetch(sharedLinkResponse()))
+    const result = await getShareByKey(uniqueKey(), undefined, KeyType.key)
+    const assets = result.link!.assets
+    expect(assets[0].projectionType).toBeUndefined()
+    expect(assets[1].projectionType).toBe('EQUIRECTANGULAR')
   })
 
   it('synthesises localDateTime from fileCreatedAt + localOffsetHours', async () => {

@@ -63,6 +63,9 @@ export interface GalleryItem {
   // filename haven't been loaded yet. The client fetches them from the
   // `/meta/` route the first time the item opens in the lightbox.
   needsDetail?: boolean
+  // 360° photo sphere, shown in Photo Sphere Viewer from `sphereUrl`
+  sphere?: boolean
+  sphereUrl?: string
 }
 
 /**
@@ -75,6 +78,7 @@ export interface AssetMetadata {
   exif?: GalleryExif
   description?: string
   downloadFilename?: string
+  sphere?: boolean
 }
 
 export interface LightboxConfig {
@@ -106,6 +110,7 @@ export interface MetadataConfig {
 export interface InitParams {
   items?: GalleryItem[]
   openItem?: number
+  standalone?: boolean
   lightboxConfig?: LightboxConfig
   metadataConfig?: MetadataConfig
   groupByDate?: GroupByDateMode | false

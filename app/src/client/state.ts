@@ -95,6 +95,8 @@ export const state = {
   sidebarOpen: false,
   // Base URL (`/share/meta/<key>`) for the on-demand per-asset metadata route.
   metaBase: '',
+  // A single 360° photo shown on its own page; the lightbox can't be closed
+  standalone: false,
   // Re-render callbacks registered by lightbox UI elements (sidebar, caption,
   // download button). Each re-renders for the current slide. Invoked after a
   // lazy item's detail arrives so the just-opened slide reflects it.

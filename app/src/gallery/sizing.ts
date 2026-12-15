@@ -38,6 +38,16 @@ export function requiresOriginal (asset: Asset): boolean {
 }
 
 /**
+ * Whether an asset is a 360° photo sphere: the equirectangular projection
+ * test Immich's own web viewer uses to open Photo Sphere Viewer.
+ */
+export function isPhotoSphere (asset: Asset): boolean {
+  if (isVideoAsset(asset)) return false
+  const projection = asset.projectionType || asset.exifInfo?.projectionType
+  return typeof projection === 'string' && projection.toUpperCase() === 'EQUIRECTANGULAR'
+}
+
+/**
  * Whether an asset is a video. Route handlers can coerce `type` from the URL,
  * while detailed Immich asset responses identify video originals by MIME type;
  * endpoint selection accepts either signal.

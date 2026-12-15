@@ -1,6 +1,7 @@
 import { Asset, getConfigOption, SharedLink } from '@ipp/core'
 import { AssetMetadata } from '../shared/types'
 import { pickExif } from './exif'
+import { isPhotoSphere } from './sizing'
 import { downloadFilename, findPositionInShare } from './filename'
 
 /**
@@ -27,6 +28,7 @@ export function buildAssetMetadata (asset: Asset, share: SharedLink): AssetMetad
   return {
     exif: shareMetadataAllowed ? pickExif(asset) : undefined,
     description,
-    downloadFilename: downloadFilename(asset, findPositionInShare(share, asset.id))
+    downloadFilename: downloadFilename(asset, findPositionInShare(share, asset.id)),
+    sphere: (!!getConfigOption('ipp.photoSpheres', true) && isPhotoSphere(asset)) || undefined
   }
 }

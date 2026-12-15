@@ -180,6 +180,26 @@
   height: 100%;
 }
 
+/* 360° photo sphere badge */
+.sphere-icon {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.sphere-icon--shifted {
+  right: 32px;
+}
+
 #album-description {
   margin: 0;
   padding: 0 var(--gutter) 16px;

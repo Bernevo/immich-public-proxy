@@ -5,6 +5,7 @@
     "downloadedFilename": 2,
     "maxZoomQuality": "preview",
     "motionPhotos": true,
+    "photoSpheres": true,
     "showHomePage": true,
     "allowSlugLinks": true,
     "uploadUrl": "/upload",

@@ -16,6 +16,8 @@ export interface GalleryProps {
   // ipp.gallery.showExpiryDate is off or the share never expires.
   expiryDate?: string
   openItem?: number
+  // A single 360° photo shown on its own: the viewer fills the page and can't be closed
+  standalone?: boolean
   ogImageItem?: GalleryItem
   lightboxConfig: LightboxConfig
   metadataConfig: MetadataConfig
@@ -32,6 +34,7 @@ export function Gallery (props: GalleryProps) {
   const initJson = jsonForInlineScript({
     items: props.items,
     openItem: props.openItem,
+    standalone: props.standalone,
     lightboxConfig: props.lightboxConfig,
     metadataConfig: props.metadataConfig,
     groupByDate: props.groupByDate,
@@ -50,7 +53,7 @@ export function Gallery (props: GalleryProps) {
   const showHeaderText = props.showTitle || !!props.expiryDate
 
   return (
-    <html lang="en">
+    <html lang="en" class={props.standalone ? 'ipp-standalone' : undefined}>
       <head>
         <ThemeScript/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>

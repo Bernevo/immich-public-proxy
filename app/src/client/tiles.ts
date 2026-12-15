@@ -94,6 +94,13 @@ export function createTile (index: number): HTMLAnchorElement {
     a.appendChild(motion)
   }
 
+  if (item.sphere) {
+    const sphere = document.createElement('div')
+    sphere.className = 'sphere-icon' + (item.motionUrl ? ' sphere-icon--shifted' : '')
+    sphere.textContent = '360°'
+    a.appendChild(sphere)
+  }
+
   // Selection checkmark (rendered only when select mode is even possible -
   // i.e. when the page included the toolbar element)
   if (state.toolbarEl) {

@@ -18,6 +18,7 @@ import {
 } from './lightbox-ui.js'
 import { registerSidebar } from './sidebar.js'
 import { registerLazyDetail } from './metadata.js'
+import { registerPhotoSpheres, sphereSlide } from './sphere.js'
 
 /**
  * Replace the current history entry with the same URL minus any hash.
@@ -73,6 +74,7 @@ function buildDataSource () {
           '</div>'
       }
     }
+    if (item.sphere) return sphereSlide(item, idx)
     return {
       src: item.previewUrl,
       width: item.width || 1600,
@@ -207,6 +209,7 @@ export function initLightbox () {
     zoom: false,
     close: false,
     ...options,
+    ...(state.standalone ? { escKey: false, closeOnVerticalDrag: false, clickToCloseNonZoomable: false } : {}),
     // paddingFn comes after `...options` so it always wins: PhotoSwipe gives it
     // precedence over `padding`, and spreading it last neutralises any `padding`
     // or (mistyped) `paddingFn` an operator put in config. Their static `padding`
@@ -236,7 +239,7 @@ export function initLightbox () {
   })
 
   registerZoomUpgrade(state.lightbox)
-  registerBackButton(state.lightbox)
+  if (!state.standalone) registerBackButton(state.lightbox)
   if (state.lightboxConfig.showDownload) registerDownloadButton(state.lightbox)
   registerFullscreenButton(state.lightbox)
   // No config gate: the server omits `motionUrl` when motion photos are off.
@@ -246,6 +249,7 @@ export function initLightbox () {
   // Lazy album items load their exif / description / filename on open; this
   // refreshes the UI elements above once detail arrives.
   registerLazyDetail(state.lightbox)
+  registerPhotoSpheres(state.lightbox)
 
   // Hash navigation + back-button handling: push a history entry on open so
   // the mobile back gesture closes the lightbox; sync the hash with the
@@ -253,7 +257,7 @@ export function initLightbox () {
   state.lightbox.on('uiRegister', () => {
     const pswp = state.lightbox.pswp
     const item = state.items[pswp.currIndex]
-    if (item) {
+    if (item && !state.standalone) {
       history.pushState({ pswp: true }, '', '#' + item.id)
       state.lightboxPushedHistory = true
     }

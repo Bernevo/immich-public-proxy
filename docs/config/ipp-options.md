@@ -112,6 +112,24 @@ Clips are only fetched while the toggle is on, so leaving this on costs no extra
 }
 ```
 
+## `photoSpheres`
+
+**Type:** `bool` · **Default:** `true`
+
+Show 360° photos (photo spheres) in an interactive viewer, the same way the Immich web app does. Photos that Immich has tagged as equirectangular (most 360 cameras, such as Insta360 and Ricoh Theta, and phone photo spheres write this tag) get a "360°" badge on the gallery thumbnail and open in [Photo Sphere Viewer](https://photo-sphere-viewer.js.org/): visitors drag to look around, scroll or pinch to zoom, and can look around by moving their phone. Inside a 360° photo a swipe turns the view, so the prev/next arrows stay visible there, also on phones.
+
+A sphere is stretched across the whole screen, so it loads at full resolution when the share's "Allow downloads" toggle in Immich is on, the same rule as [`maxZoomQuality`](#maxzoomquality). With downloads off it uses Immich's preview, which looks soft; raising the preview size in Immich's image settings helps. The viewer (about 630 KB) is only downloaded the first time a visitor opens a 360° photo.
+
+Set to `false` to show 360° photos as flat images:
+
+```json
+{
+  "ipp": {
+    "photoSpheres": false
+  }
+}
+```
+
 ## `showHomePage`
 
 **Type:** `bool` · **Default:** `true`

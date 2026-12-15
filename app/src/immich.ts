@@ -29,6 +29,7 @@ import { displayOrder } from './gallery/order'
 import { assetBuffer } from './stream/asset'
 import { downloadAll } from './stream/download'
 import { gallery } from './gallery/builder'
+import { isPhotoSphere } from './gallery/sizing'
 import { Response } from 'express-serve-static-core'
 import { h } from 'preact'
 
@@ -133,12 +134,17 @@ export async function handleShareRequest (req: IncomingShareRequest, res: Respon
     const asset = link.assets[0]
     // Photos default to a direct image unless `singleImage` opts into a gallery;
     // videos default to a gallery unless `singleVideo` is explicitly disabled.
-    const directImage = asset.type === AssetType.image && !getConfigOption('ipp.gallery.singleImage')
+    // A photo sphere gets the viewer on its own page: as a bare image it is a
+    // flat, stretched panorama.
+    const sphere = !!getConfigOption('ipp.photoSpheres', true) && isPhotoSphere(asset)
+    const directImage = asset.type === AssetType.image && !getConfigOption('ipp.gallery.singleImage') && !sphere
     const directVideo = asset.type === AssetType.video && !getConfigOption('ipp.gallery.singleVideo', true)
     if ((directImage || directVideo) && !req.password) {
       // Output the asset directly rather than a gallery page, unless it's a
       // password-protected link
       await assetBuffer(req, res, link.assets[0], ImageSize.preview, link, directVideo)
+    } else if (sphere) {
+      await gallery(res, link, 1, true)
     } else {
       // Show a gallery page
       const openItem = getConfigOption('ipp.gallery.singleItemAutoOpen', true) ? 1 : 0
@@ -286,6 +292,7 @@ function timelineBucketToAssets (bucket: TimelineBucketAssets): Asset[] {
       thumbhash: bucket.thumbhash?.[i] || undefined,
       livePhotoVideoId: bucket.livePhotoVideoId?.[i] || undefined,
       visibility: bucket.visibility?.[i],
+      projectionType: bucket.projectionType?.[i] || undefined,
       width,
       height,
       needsDetail: true

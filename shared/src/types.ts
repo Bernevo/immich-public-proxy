@@ -37,6 +37,7 @@ export interface ExifInfo {
   country?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  projectionType?: string | null;
 }
 
 export enum AlbumType {
@@ -72,6 +73,8 @@ export interface Asset {
   // exif / originalFileName / description are fetched lazily when the asset is
   // opened in the lightbox (see the `/meta/` route + client/metadata.ts).
   needsDetail?: boolean;
+  // From the timeline bucket; detailed assets carry it in exifInfo instead
+  projectionType?: string | null;
 }
 
 /**

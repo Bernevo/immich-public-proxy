@@ -11,7 +11,7 @@ import { h } from 'preact'
 import { Gallery, GalleryItem, GalleryProps } from '../view/gallery'
 import { downloadFilename, positionInShare } from './filename'
 import { groupByDateMode } from './order'
-import { requiresOriginal } from './sizing'
+import { isPhotoSphere, requiresOriginal } from './sizing'
 import { displayDimensions, metadataGroupActive, pickExif } from './exif'
 
 /**
@@ -20,8 +20,9 @@ import { displayDimensions, metadataGroupActive, pickExif } from './exif'
  * @param res - ExpressJS Response
  * @param share - Immich `shared-link` containing the assets to show in the gallery
  * @param [openItem] - Immediately open the lightbox to the Nth item when the gallery loads
+ * @param [standalone] - Show that item on its own, with no gallery behind it
  */
-export async function gallery (res: Response, share: SharedLink, openItem?: number) {
+export async function gallery (res: Response, share: SharedLink, openItem?: number, standalone?: boolean) {
   // publicBaseUrl is used for the og:image, which requires a fully qualified URL.
   // You can specify this in your docker-compose file via the PUBLIC_BASE_URL env var.
   const publicBaseUrl = process.env.PUBLIC_BASE_URL || (res.req.protocol + '://' + res.req.headers.host)
@@ -42,6 +43,10 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
   // independent of IPP's `allowDownload` config.
   const zoomUpgrade = getConfigOption('ipp.maxZoomQuality', 'preview') === 'fullsize' && share.allowDownload !== false
   const motionPhotos = !!getConfigOption('ipp.motionPhotos', true)
+  // A sphere is stretched over the whole screen, so it loads at full size
+  // whenever Immich would serve that (the same rule as the zoom upgrade).
+  const photoSpheres = !!getConfigOption('ipp.photoSpheres', true)
+  const sphereFullsize = share.allowDownload !== false
   const descriptionInCaption = shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.caption', false)
   const descriptionInSidebar = shareMetadataAllowed && !!getConfigOption('ipp.showMetadata.description.sidebar', false)
   const sidebarHasContent = shareMetadataAllowed && (descriptionInSidebar || metadataGroupActive('exif') || metadataGroupActive('location'))
@@ -84,6 +89,10 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
       : ''
 
     const { width, height } = displayDimensions(asset)
+    const sphere = photoSpheres && asset.type === AssetType.image && isPhotoSphere(asset)
+    const sphereUrl = sphere
+      ? (sphereFullsize ? photoUrl(share.key, asset.id, ImageSize.fullsize) : previewUrl)
+      : undefined
 
     return {
       id: asset.id,
@@ -104,7 +113,9 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
       exif: shareMetadataAllowed ? pickExif(asset) : undefined,
       // Album grid items carry no exif / description / real filename yet; the
       // client fetches them from `metaBase` the first time the item opens.
-      needsDetail: asset.needsDetail || undefined
+      needsDetail: asset.needsDetail || undefined,
+      sphere: sphere || undefined,
+      sphereUrl
     }
   }))
 
@@ -134,6 +145,7 @@ export async function gallery (res: Response, share: SharedLink, openItem?: numb
     showTitle: !!getConfigOption('ipp.gallery.showTitle', true),
     expiryDate: expiryDate(share),
     openItem,
+    standalone,
     ogImageItem,
     lightboxConfig: {
       // Show download button only if downloading is allowed AND configured.

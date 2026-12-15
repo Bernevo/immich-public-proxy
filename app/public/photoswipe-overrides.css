@@ -186,3 +186,51 @@ html.pswp-no-arrows .pswp__button--arrow {
 .pswp__caption[hidden] {
   display: none;
 }
+
+/* 360° photo sphere slides (client/sphere.ts) */
+.ipp-sphere {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  touch-action: none;
+}
+
+.ipp-sphere__viewer {
+  position: absolute;
+  inset: 0;
+}
+
+.ipp-sphere__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+  transition: opacity 0.6s;
+}
+
+.ipp-sphere__hint--hidden {
+  opacity: 0;
+}
+
+.ipp-sphere--failed .ipp-sphere__hint::after {
+  content: ' (could not load the 360° viewer)';
+}
+
+/* A drag turns a sphere, so its arrows show even on touch screens */
+html .pswp.ipp-sphere-active:not(.pswp--one-slide) .pswp__button--arrow:not(:disabled) {
+  display: block !important;
+  visibility: visible !important;
+}
+
+/* A single 360° photo on its own: nothing but the viewer */
+html.ipp-standalone body > *:not(.pswp) {
+  visibility: hidden;
+}
